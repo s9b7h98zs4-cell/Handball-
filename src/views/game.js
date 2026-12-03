@@ -29,6 +29,7 @@ export function createGameView(root, params) {
   let info = null;
   let events = [];
   let lineup = null; // Namen zu Trikotnummern (wie Tab „Aufstellung“ im Original-Ticker)
+  let lineupAt = 0;  // letzter Abrufversuch der Aufstellung in dieser Ansicht
   let state = null;
   let tickerRes = null;
   let s1At = 0;
@@ -85,10 +86,28 @@ export function createGameView(root, params) {
     await refreshLineup();
   }
 
+  // Aufstellung: beim Öffnen des Tickers sofort laden, während des Spiels alle 5 Minuten
+  // (solange noch keine da ist: jede Minute) nachladen, vor dem Anpfiff und nach Spielende nicht.
+  const LINEUP_LIVE_SEC = 300;
+  const LINEUP_MISSING_SEC = 60;
+
   async function refreshLineup() {
+    const p = phase();
+    let maxAgeSec;
+    if (!lineupAt) {
+      // Start: frisch holen. Nach Spielende genügt eine gespeicherte Aufstellung (kein Netzabruf).
+      maxAgeSec = p === "finished" ? Infinity : 0;
+    } else if (LIVE_PHASES.has(p)) {
+      const every = lineup ? LINEUP_LIVE_SEC : LINEUP_MISSING_SEC;
+      if (Date.now() - lineupAt < every * 1000) return;
+      maxAgeSec = 0;
+    } else {
+      return; // vor dem Spiel oder nach Spielende: kein Nachladen
+    }
+    lineupAt = Date.now();
     // Fehler hier sind nicht schlimm: dann bleiben es eben nur Nummern.
     try {
-      const r = await api.lineup(token, phase() === "finished" && lineup ? 24 * 3600 : 300);
+      const r = await api.lineup(token, maxAgeSec);
       lineup = parseLineup(r.data) ?? lineup;
     } catch { /* nur Nummern */ }
   }

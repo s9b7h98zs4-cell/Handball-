@@ -82,8 +82,8 @@ export const api = {
   league: (classId, maxAgeSec = 0) => cached(`s3:${classId}`, () => src.league(classId), maxAgeSec),
   tickerInfo: (token) => cached(`t1:${token}`, () => src.tickerInfo(token), 365 * 24 * 3600),
   tickerMessages: (token) => cached(`t2:${token}`, () => src.tickerMessages(token)),
-  // Aufstellung (Namen zu Trikotnummern) ändert sich selten: höchstens alle 5 Minuten neu holen.
-  lineup: (token, maxAgeSec = 300) => cached(`t3:${token}`, () => src.lineup(token), maxAgeSec),
+  // Aufstellung (Namen zu Trikotnummern); wann nachgeladen wird, entscheidet die Spielansicht.
+  lineup: (token, maxAgeSec = 0) => cached(`t3:${token}`, () => src.lineup(token), maxAgeSec),
 };
 
 export function tickerPageUrl(token) {

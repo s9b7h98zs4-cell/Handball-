@@ -159,7 +159,7 @@ Hier stehen die **vollen** Mannschaftsnamen. `id` entspricht `gID` aus S1/S2. De
 - Mehrere Ereignisse können dieselbe Sekunde haben.
 - Die Originalseite fragt alle **15 s** ab.
 - Unbekannter Token: T1 liefert `{"status":3,"status_descripion":"No ticker data"}`, T2 liefert `[]`.
-- **T3 Aufstellung:** `cmd=getAllGameInfo` (POST, gleicher Token). Liefert `team_home`/`team_guest` mit `club` und `team_members[{ player_no, prename, name }]`; `"N.N."` steht für unbekannt, Buchstaben (`A`–`D`) sind Mannschaftsoffizielle. Der Original-Ticker nutzt das im Tab „Aufstellung“ und ordnet so den Trikotnummern Namen zu (Vorname + Nachname, „N.N.“ ausgeblendet). Die App ruft T3 höchstens alle 5 Minuten ab (siehe Kapitel 9).
+- **T3 Aufstellung:** `cmd=getAllGameInfo` (POST, gleicher Token). Liefert `team_home`/`team_guest` mit `club` und `team_members[{ player_no, prename, name }]`; `"N.N."` steht für unbekannt, Buchstaben (`A`–`D`) sind Mannschaftsoffizielle. Der Original-Ticker nutzt das im Tab „Aufstellung“ und ordnet so den Trikotnummern Namen zu (Vorname + Nachname, „N.N.“ ausgeblendet). Die App holt T3 sofort beim Öffnen des Tickers und lädt nur **während des Spiels** nach (alle 5 Minuten, solange noch keine Aufstellung vorliegt jede Minute). Vor dem Anpfiff und nach Spielende wird nicht nachgeladen; nach Spielende genügt eine gespeicherte Aufstellung ganz ohne Abruf (siehe Kapitel 9).
 
 **Ereignistexte:**
 
