@@ -234,12 +234,12 @@ button { font: inherit; color: inherit; }
 .ev-sep:first-child { border-top: 0; }
 
 /* ---------- Statistik ---------- */
-.stat-table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+.stat-table { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; }
 .stat-table th, .stat-table td { padding: 9px 10px; border-top: 1px solid var(--line); }
-.stat-table thead th { border-top: 0; font-size: 0.82em; color: var(--muted); width: 35%; }
+.stat-table thead th { border-top: 0; font-size: 0.82em; color: var(--muted); width: 30%; overflow-wrap: anywhere; hyphens: auto; }
 .stat-table tbody th { font-weight: 500; color: var(--muted); font-size: 0.9em; text-align: center; }
 .stat-table td.num { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.05em; }
-.scorers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.scorers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
 .scorers h3 { font-size: 0.82em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
 .scorers ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); }
 .scorers li { display: flex; justify-content: space-between; padding: 7px 10px; border-top: 1px solid var(--line); font-size: 0.9em; font-variant-numeric: tabular-nums; }
