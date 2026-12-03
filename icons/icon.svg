@@ -1,11 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="0" fill="#1f5fbf"/>
-  <circle cx="256" cy="256" r="150" fill="#ffffff"/>
-  <g fill="none" stroke="#1f5fbf" stroke-width="16" stroke-linecap="round">
-    <path d="M150 150c60 40 150 40 212 0"/>
-    <path d="M150 362c60-40 150-40 212 0"/>
-    <path d="M118 256h276"/>
-    <path d="M256 106c-40 60-40 240 0 300"/>
+  <!-- TSV Junggänse: junge Gans mit Handball (eigener Entwurf) -->
+  <rect width="512" height="512" fill="#1f5fbf"/>
+  <!-- Körper -->
+  <path d="M150 330c0-70 50-110 110-110 40 0 60 20 80 45l30 40c15 20 10 60-30 80-30 15-80 20-120 15-45-6-70-30-70-70z" fill="#ffd23f"/>
+  <!-- Flügel -->
+  <path d="M200 320c30-30 85-30 110 5-25 30-80 40-110-5z" fill="#f2b705"/>
+  <!-- Hals und Kopf -->
+  <path d="M215 250c-10-45-5-90 15-115" fill="none" stroke="#ffd23f" stroke-width="56" stroke-linecap="round"/>
+  <circle cx="245" cy="140" r="58" fill="#ffd23f"/>
+  <!-- Federschopf -->
+  <g fill="none" stroke="#ffd23f" stroke-width="12" stroke-linecap="round">
+    <path d="M240 84c-4-12 0-22 10-26"/>
+    <path d="M254 84c4-10 12-14 20-13"/>
   </g>
-  <circle cx="256" cy="256" r="150" fill="none" stroke="#1f5fbf" stroke-width="10" opacity="0.25"/>
+  <!-- Schnabel -->
+  <path d="M296 128c22-6 44 0 58 12-14 10-36 16-58 10z" fill="#ff8a1f"/>
+  <!-- Auge -->
+  <circle cx="262" cy="128" r="11" fill="#14213d"/>
+  <circle cx="266" cy="124" r="4" fill="#ffffff"/>
+  <!-- Füße -->
+  <g stroke="#ff8a1f" stroke-width="10" stroke-linecap="round">
+    <path d="M222 395v25"/>
+    <path d="M272 398v25"/>
+  </g>
+  <g fill="#ff8a1f">
+    <path d="M222 416l-24 18h48z"/>
+    <path d="M272 419l-24 18h48z"/>
+  </g>
+  <!-- Handball -->
+  <g transform="translate(360 330)">
+    <circle r="62" fill="#ffffff"/>
+    <path d="M0-22L21-7 13 18H-13L-21-7Z" fill="#1f5fbf"/>
+    <g fill="none" stroke="#1f5fbf" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0-22V-60M21-7L57-20M13 18L35 50M-13 18L-35 50M-21-7L-57-20"/>
+    </g>
+    <circle r="62" fill="none" stroke="#14213d" stroke-opacity=".15" stroke-width="4"/>
+  </g>
 </svg>

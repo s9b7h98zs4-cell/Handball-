@@ -1,6 +1,6 @@
 // Service Worker: hält nur die App-Dateien offline bereit.
 // Anfragen an Handball4All werden nicht angefasst (die App speichert Daten selbst).
-const VERSION = "v5";
+const VERSION = "v6";
 const CACHE = `tsv-live-${VERSION}`;
 const SHELL = [
   "./",
