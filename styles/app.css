@@ -272,3 +272,18 @@ body.demo .app::before {
   display: block; text-align: center; font-size: 0.75em; color: var(--warn); background: var(--warn-soft);
   border-radius: 8px; padding: 4px 8px; margin-bottom: 6px;
 }
+
+/* ---------- Mannschaftsauswahl ("Meine") ---------- */
+.team-picker { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.team-picker-label { color: var(--muted); font-size: 0.85em; flex: none; }
+.select-wrap { position: relative; flex: 1; min-width: 0; }
+.select-wrap::after {
+  content: "▾"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--muted); pointer-events: none;
+}
+.team-picker select {
+  width: 100%; min-height: 44px; appearance: none; -webkit-appearance: none;
+  border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  padding: 0 36px 0 12px; font: inherit; font-size: 16px; font-weight: 600;
+  text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+}

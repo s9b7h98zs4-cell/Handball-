@@ -257,6 +257,7 @@ Die Prioritäten: **MUSS** gehört zu Version 1, **SOLL** ist für später gepla
 | F-02 | Spiele nach Tag und Uhrzeit sortiert. Je Spiel: Wochentag, Uhrzeit, Mannschaft (Kurzbezeichnung der Staffel, z. B. „gD“), Heim – Gast, Halle mit Ort, Ergebnis bzw. Halbzeitstand. | MUSS |
 | F-03 | Laufende Spiele (`live: true`) stehen ganz oben, mit rotem „● LIVE“ und aktuellem Stand. | MUSS |
 | F-04 | Ein Filter oben hat die Stufen **„Meine Mannschaft“** (nur `favoriteClassId`, Standard), **„Jugend“** und **„Alle“**. Die Auswahl wird gespeichert. | MUSS |
+| F-04a | Unter **„Meine“** erscheint eine Auswahlliste **„Mannschaft“** mit allen Jugendmannschaften des Vereins, gruppiert nach A- bis F-Jugend (z. B. „gemischte D-Jugend Bezirksklasse Staffel 1“, „weibliche E-Jugend Staffel 5c“). Die Liste entsteht aus den Staffeln der Wochenübersichten (S1) und wird lokal gemerkt. Die gewählte Mannschaft wird gespeichert und gilt auch für das Tabellen-Symbol und `#/staffel`. Standard: `favoriteClassId` aus `config.js`. | MUSS |
 | F-05 | Pfeile ‹ › und Wischen blättern zur vorigen/nächsten Spielwoche (Liste aus `menu.dt.list`, Abruf mit `do=`). | MUSS |
 | F-06 | Spiele mit `gToken` sind antippbar → Liveticker (4.2). Alle anderen Spiele öffnen die Spieldetailansicht ohne Ticker (Stand, Halle mit Link zu Apple Karten, ggf. Link zum Spielbericht). | MUSS |
 | F-07 | Die eigene Mannschaft wird im Spiel fett dargestellt. Ein Ergebnis wird aus Vereinssicht als Sieg/Unentschieden/Niederlage eingefärbt (grün/grau/rot). | MUSS |
