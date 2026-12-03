@@ -207,7 +207,7 @@ iPhone (Safari / Home-Bildschirm)
 ├─ manifest.webmanifest
 ├─ sw.js                    Service Worker (nur App-Dateien)
 ├─ config.js
-├─ icons/
+├─ icons/                   wappen.png (Vorlage) → favicon.png + PNG-Symbole; icon-junggaense.svg, icon-neutral.svg (Alternativen)
 ├─ src/
 │  ├─ main.js               Start, Routing (#/woche, #/spiel/<gID>, #/staffel/<clID>), Polling
 │  ├─ h4a.js                Abrufe S1–S3, T1–T2
@@ -469,7 +469,7 @@ const RULES = [
 1. **Minderjährige:** `getAllGameInfo` liefert volle Kindernamen. Die App zeigt sie wie der öffentliche Original-Ticker an, speichert sie aber nur im `localStorage` des Geräts (nach 60 Tagen gelöscht) und nie im Repository. Testdaten und Demo verwenden erfundene Namen. Schiedsrichter (`gReferee`) werden nicht angezeigt. Wegen der Kindernamen die Adresse der App nur im Elternkreis teilen.
 2. **Nutzung der Schnittstellen:** Sie sind öffentlich, per CORS für alle Webseiten freigegeben und laut `robots.txt` nicht gesperrt. Eine ausdrückliche Nutzungserlaubnis liegt aber nicht vor. Für den **privaten Gebrauch** (Familie, Eltern der Mannschaft) ist das Risiko gering. Vor einer öffentlichen Verbreitung bei Handball4All bzw. beim BWHV nachfragen.
 3. **Quellenangabe** „Daten: Handball4All AG“ mit Link auf jeder Ansicht.
-4. **Keine Vereins- oder Verbandslogos** ohne Erlaubnis; neutrales App-Symbol.
+4. **Vereinswappen** (TSV Neckartenzlingen Handball) als App-Symbol auf Wunsch des Vereinsmitglieds; Vorlage `icons/wappen.png`, daraus `favicon.png` und die PNG-Symbole. Bei öffentlicher Verbreitung Erlaubnis der Abteilung einholen. Alternative eigene Symbole: `icons/icon-junggaense.svg`, `icons/icon-neutral.svg`.
 5. Wird die Seite öffentlich, braucht sie ein Impressum und einen Datenschutzhinweis. Alternativ die Adresse nur im Elternkreis teilen.
 
 ---
