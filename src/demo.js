@@ -1,5 +1,7 @@
 // Demo-Modus (?demo=1): spielt die gespeicherten Daten vom 21.11.2026 im Zeitraffer ab.
 // Der Ticker beginnt beim Anpfiff und läuft 30-mal schneller als in echt.
+import { classify } from "./parse-ticker.js";
+
 const SPEED = 30;
 const DEMO_TOKEN = "539bfbddabe9671f0692bb3e87420e80";
 const DEMO_GAME = "9611841";
@@ -67,6 +69,29 @@ async function liveApply() {
   };
 }
 
+// Erfundene Namen für die Demo (die echte Aufstellung enthält Kindernamen und liegt nicht im Repository).
+const FAKE = ["Mia", "Ben", "Lea", "Paul", "Emma", "Finn", "Lina", "Noah", "Ida", "Leon", "Ella", "Jonas", "Nele", "Tim", "Sofie", "Max"];
+function fakeTeam(club, numbers, offset) {
+  const team_members = numbers.map((no, i) => ({ player_no: no, prename: FAKE[(i + offset) % FAKE.length], name: "Demo" }));
+  team_members.push({ player_no: "A", prename: "Trainer", name: "Demo" }, { player_no: "B", prename: "N.N.", name: "N.N." });
+  return { club, team_members };
+}
+
+async function demoLineup() {
+  const all = await fixture("game-9611841-messages.json");
+  const nos = { home: new Set(), away: new Set() };
+  for (const m of all) {
+    const c = classify(m.message);
+    if (c.side && c.number) nos[c.side].add(c.number);
+  }
+  const sorted = (s) => [...s].sort((a, b) => a - b);
+  return {
+    team_home: fakeTeam("TSV Neckartenzlingen", sorted(nos.home), 0),
+    team_guest: fakeTeam("SG Hegensberg-Liebersbronn", sorted(nos.away), 7),
+    status: 0,
+  };
+}
+
 export const demoSource = {
   async clubWeek(weekStart) {
     const file = weekStart === "2026-11-23" ? "club-260-week-2026-11-23.json" : "club-260-week-2026-11-16.json";
@@ -88,5 +113,9 @@ export const demoSource = {
   async tickerMessages(token) {
     if (token !== DEMO_TOKEN) return [];
     return (await messagesNow()).shown;
+  },
+  async lineup(token) {
+    if (token !== DEMO_TOKEN) return { status: 3 };
+    return demoLineup();
   },
 };

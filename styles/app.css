@@ -245,6 +245,27 @@ button { font: inherit; color: inherit; }
 .scorers li { display: flex; justify-content: space-between; padding: 7px 10px; border-top: 1px solid var(--line); font-size: 0.9em; font-variant-numeric: tabular-nums; }
 .scorers li:first-child { border-top: 0; }
 .scorers .nr { font-weight: 600; }
+.scorers .who { min-width: 0; display: flex; flex-direction: column; }
+.scorers .pname { color: var(--muted); font-size: 0.92em; overflow-wrap: anywhere; }
+.scorers .cnt { flex: none; padding-left: 8px; }
+
+/* ---------- Aufstellung ---------- */
+.lineup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.lineup h3 { font-size: 0.82em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+.lineup-team.own h3 { color: var(--accent); }
+.lineup ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); }
+.lineup li { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 0.92em; min-height: 40px; }
+.lineup li:first-child { border-top: 0; }
+.lineup li.official { color: var(--muted); }
+.lineup .nr { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.lineup .pname { overflow-wrap: anywhere; }
+.lu-marks { display: flex; gap: 6px; align-items: center; font-variant-numeric: tabular-nums; }
+.lu-goals { font-weight: 700; }
+.lu-card { display: inline-block; width: 9px; height: 13px; border-radius: 2px; }
+.lu-card.warn { background: var(--yellow); }
+.lu-card.disq { background: var(--live); }
+.lu-susp { font-size: 0.8em; font-weight: 700; color: var(--warn); }
+@media (min-width: 560px) { .lineup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .lineup > .fineprint { grid-column: 1 / -1; } }
 
 /* ---------- Infos ---------- */
 .info-list { list-style: none; margin: 14px 0 0; padding: 0; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); }

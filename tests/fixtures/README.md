@@ -15,4 +15,4 @@ Bereinigt: Schiedsrichternamen (`gReferee`) geleert, `debug`-Blöcke entfernt.
 | `invalid-token-info.json` | `getGameInfo` mit unbekanntem Token | Fehlerantwort |
 | `invalid-token-messages.json` | `getAllTickerMessages` mit unbekanntem Token | `[]` |
 
-Bewusst **nicht** enthalten: `cmd=getAllGameInfo`, weil diese Antwort die vollen Namen der (minderjährigen) Spielerinnen und Spieler enthält.
+Bewusst **nicht** enthalten: `cmd=getAllGameInfo`, weil diese Antwort die vollen Namen der (minderjährigen) Spielerinnen und Spieler enthält. Test und Demo verwenden erfundene Namen.

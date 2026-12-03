@@ -4,6 +4,7 @@ import { config } from "../../config.js";
 import { api, tickerPageUrl } from "../h4a.js";
 import { parseClubWeek } from "../parse-club.js";
 import { parseInfo, parseMessages } from "../parse-ticker.js";
+import { parseLineup, playerName, normNo } from "../parse-lineup.js";
 import { deriveState, displayClock, stats } from "../clock.js";
 import { fmtClock, fmtDay, fmtTime, sameDay } from "../util.js";
 import { getSetting, setSetting } from "../store.js";
@@ -27,6 +28,7 @@ export function createGameView(root, params) {
   let token = params.token ?? game?.token ?? (params.id ? gameRef(params.id)?.token : null) ?? null;
   let info = null;
   let events = [];
+  let lineup = null; // Namen zu Trikotnummern (wie Tab „Aufstellung“ im Original-Ticker)
   let state = null;
   let tickerRes = null;
   let s1At = 0;
@@ -80,6 +82,15 @@ export function createGameView(root, params) {
     markNew(next);
     events = next;
     state = deriveState(events, halfSec());
+    await refreshLineup();
+  }
+
+  async function refreshLineup() {
+    // Fehler hier sind nicht schlimm: dann bleiben es eben nur Nummern.
+    try {
+      const r = await api.lineup(token, phase() === "finished" && lineup ? 24 * 3600 : 300);
+      lineup = parseLineup(r.data) ?? lineup;
+    } catch { /* nur Nummern */ }
   }
 
   function markNew(next) {
@@ -209,11 +220,13 @@ export function createGameView(root, params) {
       class: k === tab ? "active" : "", role: "tab", "aria-selected": k === tab ? "true" : "false",
       onclick: () => { tab = k; setSetting("gameTab", k); render(); },
     }, label);
-    return h("div", { class: "segmented", role: "tablist" }, t("events", "Verlauf"), t("stats", "Statistik"));
+    return h("div", { class: "segmented", role: "tablist" },
+      t("events", "Verlauf"), t("stats", "Statistik"), t("lineup", "Aufstellung"));
   }
 
   function eventText(e) {
-    const nr = e.number ? ` · Nr. ${e.number}` : "";
+    const name = playerName(lineup, e.side, e.number);
+    const nr = e.number ? ` · Nr. ${e.number}${name ? " " + name : ""}` : "";
     switch (e.type) {
       case "goal": return "Tor" + nr;
       case "penaltyGoal": return "7m-Tor" + nr;
@@ -274,7 +287,12 @@ export function createGameView(root, params) {
     const row = (label, a, b) => h("tr", {}, h("td", { class: "num" }, a), h("th", { scope: "row" }, label), h("td", { class: "num" }, b));
     const scorers = (side) => Object.entries(s[side].scorers)
       .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
-      .map(([nr, c]) => h("li", {}, h("span", { class: "nr" }, `Nr. ${nr}`), h("span", {}, `${c} ${c === 1 ? "Tor" : "Tore"}`)));
+      .map(([nr, c]) => {
+        const name = playerName(lineup, side, nr);
+        return h("li", {},
+          h("span", { class: "who" }, h("span", { class: "nr" }, `Nr. ${nr}`), name ? h("span", { class: "pname" }, name) : null),
+          h("span", { class: "cnt" }, `${c} ${c === 1 ? "Tor" : "Tore"}`));
+      });
     return h("div", { class: "stats" },
       h("table", { class: "stat-table" },
         h("thead", {}, h("tr", {}, h("th", {}, n.home), h("th", {}), h("th", {}, n.away))),
@@ -288,7 +306,51 @@ export function createGameView(root, params) {
       h("div", { class: "scorers" },
         h("div", {}, h("h3", {}, n.home), h("ul", {}, scorers("home"))),
         h("div", {}, h("h3", {}, n.away), h("ul", {}, scorers("away")))),
-      h("p", { class: "fineprint" }, "Aus Datenschutzgründen werden nur Trikotnummern angezeigt."));
+      lineup ? null : h("p", { class: "fineprint" }, "Namen erscheinen, sobald Handball4All die Aufstellung liefert."));
+  }
+
+  /** Spielerwerte je Seite und Nummer aus den Ereignissen. */
+  function playerStats() {
+    const res = { home: {}, away: {} };
+    for (const e of events) {
+      if (!e.side || !e.number) continue;
+      const p = (res[e.side][normNo(e.number)] ??= { goals: 0, pen: 0, penGoals: 0, warn: 0, susp: 0, disq: 0 });
+      if (e.type === "goal") p.goals++;
+      else if (e.type === "penaltyGoal") { p.goals++; p.pen++; p.penGoals++; }
+      else if (e.type === "penaltyMissed") p.pen++;
+      else if (e.type === "warning") p.warn++;
+      else if (e.type === "suspension") p.susp++;
+      else if (e.type === "disqualification") p.disq++;
+    }
+    return res;
+  }
+
+  function lineupView() {
+    if (!token) return h("div", { class: "empty" }, "Die Aufstellung gibt es, sobald der Liveticker startet.");
+    if (!lineup) return h("div", { class: "empty" }, "Handball4All hat (noch) keine Aufstellung geliefert.");
+    const n = names();
+    const ps = playerStats();
+    const own = ownSide();
+    const team = (side) => {
+      const t = lineup[side];
+      const rows = (t?.players ?? []).map((p) => {
+        const s = ps[side][p.no];
+        const marks = [];
+        if (s?.goals) marks.push(h("span", { class: "lu-goals" }, s.pen ? `${s.goals} (${s.penGoals}/${s.pen} 7m)` : String(s.goals)));
+        if (s?.warn) marks.push(h("span", { class: "lu-card warn", title: "Verwarnung" }));
+        for (let i = 0; i < (s?.susp ?? 0); i++) marks.push(h("span", { class: "lu-susp", title: "2 Minuten" }, "2′"));
+        if (s?.disq) marks.push(h("span", { class: "lu-card disq", title: "Disqualifikation" }));
+        return h("li", { class: p.official ? "official" : "" },
+          h("span", { class: "nr" }, p.no),
+          h("span", { class: "pname" }, p.name || "–"),
+          h("span", { class: "lu-marks" }, marks));
+      });
+      return h("div", { class: "lineup-team" + (own === side ? " own" : "") },
+        h("h3", {}, n[side]),
+        rows.length ? h("ul", {}, rows) : h("p", { class: "fineprint" }, "Keine Spieler gemeldet."));
+    };
+    return h("div", { class: "lineup" }, team("home"), team("away"),
+      h("p", { class: "fineprint" }, "Aufstellung laut Handball4All. Buchstaben = Mannschaftsoffizielle."));
   }
 
   function infoBox() {
@@ -328,7 +390,7 @@ export function createGameView(root, params) {
       return;
     }
     mount(root, back, scoreboard(), controls(), tabs(),
-      h("main", {}, tab === "stats" ? statsView() : eventList()),
+      h("main", {}, tab === "stats" ? statsView() : tab === "lineup" ? lineupView() : eventList()),
       infoBox(), sourceFooter());
   }
 

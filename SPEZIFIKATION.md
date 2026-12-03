@@ -159,7 +159,7 @@ Hier stehen die **vollen** Mannschaftsnamen. `id` entspricht `gID` aus S1/S2. De
 - Mehrere Ereignisse können dieselbe Sekunde haben.
 - Die Originalseite fragt alle **15 s** ab.
 - Unbekannter Token: T1 liefert `{"status":3,"status_descripion":"No ticker data"}`, T2 liefert `[]`.
-- **Nicht genutzt:** `cmd=getAllGameInfo`. Diese Antwort liefert die **vollen Namen aller Kinder** beider Mannschaften (siehe Kapitel 9).
+- **T3 Aufstellung:** `cmd=getAllGameInfo` (POST, gleicher Token). Liefert `team_home`/`team_guest` mit `club` und `team_members[{ player_no, prename, name }]`; `"N.N."` steht für unbekannt, Buchstaben (`A`–`D`) sind Mannschaftsoffizielle. Der Original-Ticker nutzt das im Tab „Aufstellung“ und ordnet so den Trikotnummern Namen zu (Vorname + Nachname, „N.N.“ ausgeblendet). Die App ruft T3 höchstens alle 5 Minuten ab (siehe Kapitel 9).
 
 **Ereignistexte:**
 
@@ -271,7 +271,7 @@ Die Prioritäten: **MUSS** gehört zu Version 1, **SOLL** ist für später gepla
 | F-10 | Kopfbereich: volle Mannschaftsnamen (aus T1), **sehr großer Spielstand** (≥ 64 pt), Spielzeit `mm:ss`, Phase (*vor dem Spiel*, *1. HZ*, *Halbzeit*, *2. HZ*, *beendet*), Halbzeitstand. | MUSS |
 | F-11 | **Laufende Uhr:** Ist die Uhr laut letztem Uhr-Ereignis gestartet, zählt sie zwischen den Abrufen lokal weiter, höchstens bis zum Halbzeitende. Bei gestoppter Uhr steht sie und wird mit „⏸“ angezeigt. | MUSS |
 | F-12 | Ereignisliste, neuestes oben: Spielzeit, Symbol, Seite (farbig), Text, Stand danach. „Spielzeit gestartet/gestoppt“ ist ausgeblendet (Schalter „Alle Ereignisse“). Eine Trennzeile zeigt den Halbzeitstand. | MUSS |
-| F-13 | Es werden **nur Trikotnummern** angezeigt („Tor durch Nr. 11“), keine Namen. | MUSS |
+| F-13 | Zu jeder Trikotnummer wird – wie im Original-Ticker – der Name aus der Aufstellung (T3) angezeigt („Tor · Nr. 11 Vorname Nachname“), in Verlauf, Torschützenliste und im Tab „Aufstellung“ (Nr., Name, Tore, 7m, Verwarnung, 2 Min., Disqualifikation). Fehlt die Aufstellung, bleiben es Nummern. | MUSS |
 | F-14 | Neue Ereignisse werden 5 s hervorgehoben. Bei einem Tor der eigenen Mannschaft gibt es eine kurze Vibration, sofern unterstützt. | SOLL |
 | F-15 | Statistik je Mannschaft: Tore, 7-Meter (verwandelt/gesamt), Verwarnungen, Zeitstrafen, Auszeiten. Dazu Tore je Trikotnummer. | SOLL |
 | F-16 | Verlaufsgrafik der Tordifferenz (SVG). | KANN |
@@ -318,7 +318,7 @@ Abrufe finden **nur statt, solange die Seite sichtbar ist** (`visibilitychange`)
 
 ### 4.6 Nicht enthalten (Version 1)
 
-Push-Mitteilungen, Live Activity und Widgets würden einen Server oder eine native App erfordern. Ebenfalls nicht enthalten sind Spielernamen und das Abrufen von Spielberichten.
+Push-Mitteilungen, Live Activity und Widgets würden einen Server oder eine native App erfordern. Ebenfalls nicht enthalten ist das Abrufen von Spielberichten.
 
 ---
 
@@ -466,7 +466,7 @@ const RULES = [
 
 ## 9. Datenschutz und Rechtliches
 
-1. **Minderjährige:** `getAllGameInfo` liefert volle Kindernamen. Diese Schnittstelle wird **nie** abgerufen; angezeigt werden nur Trikotnummern. Schiedsrichter (`gReferee`) werden nicht angezeigt. Die Testdaten im Repository sind entsprechend bereinigt.
+1. **Minderjährige:** `getAllGameInfo` liefert volle Kindernamen. Die App zeigt sie wie der öffentliche Original-Ticker an, speichert sie aber nur im `localStorage` des Geräts (nach 60 Tagen gelöscht) und nie im Repository. Testdaten und Demo verwenden erfundene Namen. Schiedsrichter (`gReferee`) werden nicht angezeigt. Wegen der Kindernamen die Adresse der App nur im Elternkreis teilen.
 2. **Nutzung der Schnittstellen:** Sie sind öffentlich, per CORS für alle Webseiten freigegeben und laut `robots.txt` nicht gesperrt. Eine ausdrückliche Nutzungserlaubnis liegt aber nicht vor. Für den **privaten Gebrauch** (Familie, Eltern der Mannschaft) ist das Risiko gering. Vor einer öffentlichen Verbreitung bei Handball4All bzw. beim BWHV nachfragen.
 3. **Quellenangabe** „Daten: Handball4All AG“ mit Link auf jeder Ansicht.
 4. **Keine Vereins- oder Verbandslogos** ohne Erlaubnis; neutrales App-Symbol.
