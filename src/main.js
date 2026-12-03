@@ -6,6 +6,7 @@ import { isDemo } from "./h4a.js";
 import { createWeekView } from "./views/week.js";
 import { createGameView } from "./views/game.js";
 import { createLeagueView } from "./views/league.js";
+import { getFavoriteId } from "./favorite.js";
 
 const root = document.getElementById("app");
 let view = null;
@@ -20,7 +21,7 @@ function route() {
   switch (name) {
     case "spiel": return arg ? createGameView(root, { id: arg }) : null;
     case "ticker": return arg ? createGameView(root, { token: extractToken(arg) }) : null;
-    case "staffel": return createLeagueView(root, { id: arg || config.favoriteClassId });
+    case "staffel": return createLeagueView(root, { id: arg || getFavoriteId() });
     case "woche": return createWeekView(root, { weekStart: /^\d{4}-\d{2}-\d{2}$/.test(arg ?? "") ? arg : undefined });
     default: return null;
   }

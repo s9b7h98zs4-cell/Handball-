@@ -7,6 +7,7 @@ import { getSetting, setSetting } from "../store.js";
 import { fmtDay, sameDay, extractToken } from "../util.js";
 import { gameRow, freshness, errorBox, sourceFooter } from "./common.js";
 import { rememberGames } from "../games.js";
+import { getFavoriteId, setFavoriteId, rememberLeagues, knownLeagues, favoriteLeague, groupLeagues } from "../favorite.js";
 
 const FILTERS = [
   ["mine", "Meine"],
@@ -22,7 +23,7 @@ export function createWeekView(root, { weekStart } = {}) {
   let firstError = null;
 
   function applyFilter(games) {
-    if (filter === "mine") return games.filter((g) => g.league.id === config.favoriteClassId);
+    if (filter === "mine") return games.filter((g) => g.league.id === getFavoriteId());
     if (filter === "youth") return games.filter((g) => g.league.youth);
     return games;
   }
@@ -31,10 +32,10 @@ export function createWeekView(root, { weekStart } = {}) {
     const header = h("header", { class: "topbar" },
       h("div", { class: "title" },
         h("h1", {}, week?.clubName || config.clubName),
-        h("div", { class: "subtitle" }, filter === "mine" ? config.favoriteLabel : filter === "youth" ? "alle Jugendmannschaften" : "alle Mannschaften"),
+        h("div", { class: "subtitle" }, filter === "mine" ? (favoriteLeague()?.long ?? config.favoriteLabel) : filter === "youth" ? "alle Jugendmannschaften" : "alle Mannschaften"),
       ),
       h("div", { class: "actions" },
-        h("a", { class: "icon-btn", href: `#/staffel/${config.favoriteClassId}`, "aria-label": "Tabelle und Spielplan" }, "▤"),
+        h("a", { class: "icon-btn", href: `#/staffel/${getFavoriteId()}`, "aria-label": "Tabelle und Spielplan" }, "▤"),
         h("button", { class: "icon-btn", "aria-label": "Aktualisieren", onclick: () => window.app.refreshNow() }, "⟳"),
       ),
     );
@@ -48,9 +49,10 @@ export function createWeekView(root, { weekStart } = {}) {
       }, label)));
 
     const nav = weekNav();
+    const picker = filter === "mine" ? teamPicker() : null;
 
     if (!week) {
-      mount(root, header, seg, nav,
+      mount(root, header, seg, picker, nav,
         firstError ? errorBox(`Daten konnten nicht geladen werden: ${firstError.message}`, () => window.app.refreshNow())
                    : h("div", { class: "loading" }, "Lade Spiele …"),
         pasteBox(), sourceFooter());
@@ -85,12 +87,32 @@ export function createWeekView(root, { weekStart } = {}) {
     }
     if (!games.length) {
       sections.push(h("div", { class: "empty" },
-        filter === "all" ? "Keine Spiele in dieser Woche." : "Keine Spiele in dieser Woche für diesen Filter.",
+        filter === "all" ? "Keine Spiele in dieser Woche."
+          : filter === "mine" ? `Keine Spiele in dieser Woche für ${favoriteLeague()?.long ?? "diese Mannschaft"}.`
+          : "Keine Spiele in dieser Woche für diesen Filter.",
         filter !== "all" ? h("button", { class: "link-btn", onclick: () => { filter = "all"; setSetting("filter", "all"); render(); } }, "Alle Mannschaften zeigen") : null));
     }
 
-    mount(root, header, seg, nav, fresh.el, h("main", { class: "list" }, sections), pasteBox(),
+    mount(root, header, seg, picker, nav, fresh.el, h("main", { class: "list" }, sections), pasteBox(),
       sourceFooter(week.updated || null));
+  }
+
+  function teamPicker() {
+    const current = getFavoriteId();
+    const leagues = knownLeagues();
+    const groups = groupLeagues(leagues);
+    const select = h("select", {
+      id: "team-select",
+      "aria-label": "Mannschaft auswählen",
+      onchange: (e) => { setFavoriteId(e.target.value); render(); },
+    },
+      // Falls die gespeicherte Mannschaft (noch) nicht in der Liste ist
+      leagues.some((l) => l.id === current) ? null : h("option", { value: current, selected: true }, config.favoriteLabel),
+      groups.map((g) => h("optgroup", { label: g.label },
+        g.leagues.map((l) => h("option", { value: l.id, selected: l.id === current }, l.long)))));
+    return h("label", { class: "team-picker" },
+      h("span", { class: "team-picker-label" }, "Mannschaft"),
+      h("span", { class: "select-wrap" }, select));
   }
 
   function weekNav() {
@@ -137,6 +159,7 @@ export function createWeekView(root, { weekStart } = {}) {
         const res = await api.clubWeek(weekStart);
         week = parseClubWeek(res.data, config);
         rememberGames(week.games);
+        rememberLeagues(week.leagues);
         lastDelay = nextDelay();
         fresh.set(res, lastDelay ? lastDelay * 2 : 0);
         render();

@@ -193,3 +193,17 @@ test("T2 Endstand (echte Spielende-Meldung)", () => {
   assert.equal(fmtClock(s.clockSec), "40:00");
   assert.equal(stats(ev).home.goals, 24);
 });
+
+test("Mannschaftsauswahl: Jugendstaffeln nach Altersklasse gruppiert", async () => {
+  const { rememberLeagues, groupLeagues } = await import("../src/favorite.js");
+  const w1 = parseClubWeek(fx("club-260-week-2026-11-16.json"), config);
+  const w2 = parseClubWeek(fx("club-260-week-2026-11-23.json"), config);
+  const list = rememberLeagues([...w1.leagues, ...w2.leagues]);
+  assert.ok(list.every((l) => /^[mwg][A-F]-/.test(l.short)), "nur Jugend");
+  assert.ok(!list.some((l) => l.short.startsWith("F-") || l.short.startsWith("M-")));
+  const groups = groupLeagues(list);
+  assert.deepEqual(groups.map((g) => g.label), ["A-Jugend", "B-Jugend", "C-Jugend", "D-Jugend", "E-Jugend", "F-Jugend"]);
+  const d = groups.find((g) => g.age === "D").leagues.map((l) => l.id);
+  assert.ok(d.includes("165421"));
+  assert.equal(new Set(list.map((l) => l.id)).size, list.length, "keine Doppelten");
+});
