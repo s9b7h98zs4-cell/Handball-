@@ -207,14 +207,3 @@ test("Mannschaftsauswahl: Jugendstaffeln nach Altersklasse gruppiert", async () 
   assert.ok(d.includes("165421"));
   assert.equal(new Set(list.map((l) => l.id)).size, list.length, "keine Doppelten");
 });
-
-test("Kader: Nummer → Name", async () => {
-  const { parseRoster, formatRoster, rosterKey, playerName } = await import("../src/roster.js");
-  const r = parseRoster("7 Max\n11: Lena Muster\n#22 - Tom\n07 Doppelt\nohne Nummer\n\n 5   Ali ");
-  assert.deepEqual(r, { 7: "Doppelt", 11: "Lena Muster", 22: "Tom", 5: "Ali" });
-  assert.equal(formatRoster(r), "5 Ali\n7 Doppelt\n11 Lena Muster\n22 Tom");
-  assert.equal(playerName(r, "07"), "Doppelt");
-  assert.equal(playerName(r, "99"), null);
-  assert.equal(rosterKey("165421", " TSV  Neckartenzlingen "), "165421|tsv neckartenzlingen");
-  assert.notEqual(rosterKey("1", "TSV"), rosterKey("2", "TSV"));
-});

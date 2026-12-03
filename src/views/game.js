@@ -9,7 +9,6 @@ import { fmtClock, fmtDay, fmtTime, sameDay } from "../util.js";
 import { getSetting, setSetting } from "../store.js";
 import { knownGame, gameRef, rememberGames, mondayOf } from "../games.js";
 import { setWake, wakeActive, wakeSupported } from "../wake.js";
-import { getRoster, setRoster, rosterKey, parseRoster, formatRoster, playerName } from "../roster.js";
 import { freshness, errorBox, sourceFooter, leagueBadge } from "./common.js";
 
 const PHASE = {
@@ -37,7 +36,6 @@ export function createGameView(root, params) {
   const fresh = freshness();
   let clockEl = null;
   let listEl = null;
-  let renderPending = false; // Neuzeichnen aufgeschoben, solange im Kader getippt wird
 
   const halfSec = () => {
     const ht = events.find((e) => e.type === "halftime");
@@ -211,58 +209,11 @@ export function createGameView(root, params) {
       class: k === tab ? "active" : "", role: "tab", "aria-selected": k === tab ? "true" : "false",
       onclick: () => { tab = k; setSetting("gameTab", k); render(); },
     }, label);
-    return h("div", { class: "segmented", role: "tablist" }, t("events", "Verlauf"), t("stats", "Statistik"), t("roster", "Namen"));
+    return h("div", { class: "segmented", role: "tablist" }, t("events", "Verlauf"), t("stats", "Statistik"));
   }
 
-  // ---------- Kader (Nummer → Name, nur lokal) ----------
-
-  function rosterKeys() {
-    const n = names();
-    const league = game?.league?.id ?? null;
-    return { home: rosterKey(league, n.home), away: rosterKey(league, n.away) };
-  }
-
-  function rosters() {
-    const k = rosterKeys();
-    return { home: getRoster(k.home), away: getRoster(k.away) };
-  }
-
-  /** "Nr. 7 Max" bzw. "Nr. 7", wenn kein Name eingetragen ist. */
-  function playerLabel(side, nr, r = rosters()) {
-    const name = side ? playerName(r[side], nr) : null;
-    return name ? `Nr. ${nr} ${name}` : `Nr. ${nr}`;
-  }
-
-  function rosterView() {
-    const n = names();
-    const k = rosterKeys();
-    const own = ownSide();
-    const order = own === "away" ? ["away", "home"] : ["home", "away"];
-    const editor = (side) => {
-      const status = h("span", { class: "roster-status" }, "");
-      const ta = h("textarea", {
-        class: "roster-input", rows: "8", spellcheck: "false", autocapitalize: "words", autocomplete: "off",
-        placeholder: "7 Max\n11 Lena\n22 Tom", "aria-label": `Namen ${n[side]}`,
-        oninput: (ev) => {
-          setRoster(k[side], parseRoster(ev.target.value));
-          status.textContent = "gespeichert";
-        },
-        onblur: () => { if (renderPending) { renderPending = false; render(); } },
-      }, formatRoster(getRoster(k[side])));
-      return h("section", { class: "roster" },
-        h("h3", { class: side === own ? "own" : "" }, n[side], " ", status),
-        ta);
-    };
-    return h("div", {},
-      order.map(editor),
-      h("p", { class: "fineprint" },
-        "Eine Zeile pro Spieler: Trikotnummer, dann Name (z. B. „7 Max“). ",
-        "Die Namen werden nur auf diesem Gerät gespeichert und gelten für diese Mannschaft in dieser Staffel ",
-        "– also auch für die nächsten Spiele."));
-  }
-
-  function eventText(e, r) {
-    const nr = e.number ? ` · ${playerLabel(e.side, e.number, r)}` : "";
+  function eventText(e) {
+    const nr = e.number ? ` · Nr. ${e.number}` : "";
     switch (e.type) {
       case "goal": return "Tor" + nr;
       case "penaltyGoal": return "7m-Tor" + nr;
@@ -289,7 +240,6 @@ export function createGameView(root, params) {
     }
     if (!events.length) return h("div", { class: "empty" }, "Der Ticker hat noch keine Ereignisse.");
     const n = names();
-    const r = rosters();
     const own = ownSide();
     const m = seenAt.get(token);
     const now = Date.now();
@@ -306,7 +256,7 @@ export function createGameView(root, params) {
         h("span", { class: "ev-time" }, fmtClock(e.t)),
         h("span", { class: "ev-icon", "aria-hidden": "true" }, ICON[e.type] ?? "•"),
         h("span", { class: "ev-body" },
-          h("span", { class: "ev-text" }, eventText(e, r)),
+          h("span", { class: "ev-text" }, eventText(e)),
           e.side ? h("span", { class: "ev-team" }, e.side === "home" ? n.home : n.away) : null),
         h("span", { class: "ev-score" + (isGoal ? "" : " muted") }, `${e.home}:${e.away}`)));
     }
@@ -321,11 +271,10 @@ export function createGameView(root, params) {
     if (!events.length) return h("div", { class: "empty" }, "Noch keine Statistik.");
     const s = stats(events);
     const n = names();
-    const r = rosters();
     const row = (label, a, b) => h("tr", {}, h("td", { class: "num" }, a), h("th", { scope: "row" }, label), h("td", { class: "num" }, b));
     const scorers = (side) => Object.entries(s[side].scorers)
       .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]))
-      .map(([nr, c]) => h("li", {}, h("span", { class: "nr" }, playerLabel(side, nr, r)), h("span", {}, `${c} ${c === 1 ? "Tor" : "Tore"}`)));
+      .map(([nr, c]) => h("li", {}, h("span", { class: "nr" }, `Nr. ${nr}`), h("span", {}, `${c} ${c === 1 ? "Tor" : "Tore"}`)));
     return h("div", { class: "stats" },
       h("table", { class: "stat-table" },
         h("thead", {}, h("tr", {}, h("th", {}, n.home), h("th", {}), h("th", {}, n.away))),
@@ -339,7 +288,7 @@ export function createGameView(root, params) {
       h("div", { class: "scorers" },
         h("div", {}, h("h3", {}, n.home), h("ul", {}, scorers("home"))),
         h("div", {}, h("h3", {}, n.away), h("ul", {}, scorers("away")))),
-      h("p", { class: "fineprint" }, "Handball4All liefert nur Trikotnummern. Namen lassen sich unter „Namen“ selbst eintragen."));
+      h("p", { class: "fineprint" }, "Aus Datenschutzgründen werden nur Trikotnummern angezeigt."));
   }
 
   function infoBox() {
@@ -364,12 +313,6 @@ export function createGameView(root, params) {
   }
 
   function render() {
-    // Während im Kader getippt wird, nicht neu zeichnen (sonst gingen Fokus und Cursor verloren).
-    const active = document.activeElement;
-    if (tab === "roster" && active?.tagName === "TEXTAREA" && root.contains(active)) {
-      renderPending = true;
-      return;
-    }
     const back = h("header", { class: "topbar slim" },
       h("a", { class: "back", href: game?.kickoff ? `#/woche/${mondayOf(game.kickoff)}` : "#/woche" }, "‹ Woche"),
       game?.league ? h("span", { class: "badge" }, leagueBadge(game.league)) : null,
@@ -385,7 +328,7 @@ export function createGameView(root, params) {
       return;
     }
     mount(root, back, scoreboard(), controls(), tabs(),
-      h("main", {}, tab === "stats" ? statsView() : tab === "roster" ? rosterView() : eventList()),
+      h("main", {}, tab === "stats" ? statsView() : eventList()),
       infoBox(), sourceFooter());
   }
 
