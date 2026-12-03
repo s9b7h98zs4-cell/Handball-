@@ -318,7 +318,7 @@ Abrufe finden **nur statt, solange die Seite sichtbar ist** (`visibilitychange`)
 
 ### 4.6 Nicht enthalten (Version 1)
 
-Push-Mitteilungen, Live Activity und Widgets würden einen Server oder eine native App erfordern. Ebenfalls nicht enthalten sind Spielernamen und das Abrufen von Spielberichten.
+Push-Mitteilungen, Live Activity und Widgets würden einen Server oder eine native App erfordern. Ebenfalls nicht enthalten ist das Abrufen von Spielberichten. Spielernamen liefert Handball4All nicht; sie können je Mannschaft und Staffel unter „Namen“ selbst eingetragen werden (Nummer → Name) und bleiben nur auf dem Gerät gespeichert.
 
 ---
 

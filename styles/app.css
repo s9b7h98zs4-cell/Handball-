@@ -244,7 +244,18 @@ button { font: inherit; color: inherit; }
 .scorers ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); }
 .scorers li { display: flex; justify-content: space-between; padding: 7px 10px; border-top: 1px solid var(--line); font-size: 0.9em; font-variant-numeric: tabular-nums; }
 .scorers li:first-child { border-top: 0; }
-.scorers .nr { font-weight: 600; }
+.scorers .nr { font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---------- Namen (Kader) ---------- */
+.roster { margin-bottom: 14px; }
+.roster h3 { font-size: 0.9em; margin: 0 0 6px 4px; font-weight: 600; }
+.roster h3.own { color: var(--accent); }
+.roster-status { color: var(--muted); font-weight: 400; font-size: 0.85em; margin-left: 6px; }
+.roster-input {
+  display: block; width: 100%; box-sizing: border-box; min-height: 9em; resize: vertical;
+  border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  padding: 10px 12px; font: inherit; font-size: 16px; line-height: 1.5;
+}
 
 /* ---------- Infos ---------- */
 .info-list { list-style: none; margin: 14px 0 0; padding: 0; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); }
