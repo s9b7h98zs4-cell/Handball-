@@ -9,7 +9,7 @@ Es gibt keinen Server, keine Werbung und kein Tracking. Details stehen in [`SPEZ
 
 - **Woche:** alle Spiele der Spielwoche (Filter *Meine* / *Jugend* / *Alle*), laufende Spiele oben mit ● LIVE, Blättern durch die Saison
 - **Meine:** die eigene Jugendmannschaft ist auswählbar (A- bis F-Jugend, alle Teams des Vereins); die Wahl wird auf dem Handy gespeichert
-- **Liveticker:** erscheint automatisch, sobald Handball4All ihn für ein Spiel freigibt. Großer Spielstand, laufende Uhr, Halbzeit, Verlauf und Statistik (nur Trikotnummern, keine Kindernamen)
+- **Liveticker:** erscheint automatisch, sobald Handball4All ihn für ein Spiel freigibt. Großer Spielstand, laufende Uhr, Halbzeit, Verlauf, Statistik und Aufstellung. Wie im Original-Ticker werden die Trikotnummern über die Aufstellung von Handball4All mit Namen verknüpft
 - **Staffel:** Tabelle und kompletter Saisonspielplan (springt zum nächsten Spiel)
 - „Bildschirm an lassen“, Teilen, Offline-Anzeige des letzten Stands, Hell- und Dunkelmodus
 - Aktualisierung: Ticker alle 15 s, Wochenübersicht alle 60 s während eines Spiels; im Hintergrund und nach Spielende gibt es keine Abrufe

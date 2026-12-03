@@ -1,4 +1,4 @@
-// Abrufe der Handball4All-Schnittstellen (S1–S3, T1–T2) mit lokalem Zwischenspeicher.
+// Abrufe der Handball4All-Schnittstellen (S1–S3, T1–T3) mit lokalem Zwischenspeicher.
 import { config } from "../config.js";
 import { load, save } from "./store.js";
 import { demoSource } from "./demo.js";
@@ -72,6 +72,7 @@ const real = {
   league: (classId) => fetchJSON(g({ ca: 1, cmd: "ps", og: config.orgId, cl: classId })),
   tickerInfo: (token) => fetchJSON(t(token, "getGameInfo"), "POST"),
   tickerMessages: (token) => fetchJSON(t(token, "getAllTickerMessages"), "POST"),
+  lineup: (token) => fetchJSON(t(token, "getAllGameInfo"), "POST"),
 };
 
 const src = DEMO ? demoSource : real;
@@ -81,6 +82,8 @@ export const api = {
   league: (classId, maxAgeSec = 0) => cached(`s3:${classId}`, () => src.league(classId), maxAgeSec),
   tickerInfo: (token) => cached(`t1:${token}`, () => src.tickerInfo(token), 365 * 24 * 3600),
   tickerMessages: (token) => cached(`t2:${token}`, () => src.tickerMessages(token)),
+  // Aufstellung (Namen zu Trikotnummern); wann nachgeladen wird, entscheidet die Spielansicht.
+  lineup: (token, maxAgeSec = 0) => cached(`t3:${token}`, () => src.lineup(token), maxAgeSec),
 };
 
 export function tickerPageUrl(token) {

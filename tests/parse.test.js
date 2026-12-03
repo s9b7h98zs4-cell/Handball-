@@ -8,6 +8,7 @@ import { parseMessages, parseInfo, classify } from "../src/parse-ticker.js";
 import { deriveState, displayClock, stats } from "../src/clock.js";
 import { val, extractToken, parseH4ADate, stripHtml, fmtClock } from "../src/util.js";
 import { unwrap, outcome } from "../src/parse-games.js";
+import { parseLineup, playerName, normNo } from "../src/parse-lineup.js";
 
 const fx = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8"));
 const TOKEN = "539bfbddabe9671f0692bb3e87420e80";
@@ -206,4 +207,29 @@ test("Mannschaftsauswahl: Jugendstaffeln nach Altersklasse gruppiert", async () 
   const d = groups.find((g) => g.age === "D").leagues.map((l) => l.id);
   assert.ok(d.includes("165421"));
   assert.equal(new Set(list.map((l) => l.id)).size, list.length, "keine Doppelten");
+});
+
+test("T3 Aufstellung (getAllGameInfo, erfundene Namen)", () => {
+  const json = {
+    team_home: { club: "Heim", club_no: "1", team_members: [
+      { player_no: "11", prename: "Mia", name: "Muster" },
+      { player_no: "07", prename: "Ben", name: "N.N." },
+      { player_no: "3", prename: "N.N.", name: "N.N." },
+      { player_no: "A", prename: "Tina", name: "Trainer" },
+    ] },
+    team_guest: { club: "Gast", club_no: "2", team_members: [{ player_no: "19", prename: "Lea", name: "Beispiel" }] },
+    status: 0,
+  };
+  const l = parseLineup(json);
+  assert.deepEqual(l.home.players.map((p) => p.no), ["3", "7", "11", "A"]);
+  assert.equal(l.home.players.at(-1).official, true);
+  assert.equal(playerName(l, "home", "11"), "Mia Muster");
+  assert.equal(playerName(l, "home", "7"), "Ben");          // N.N. ausgeblendet, 07 = 7
+  assert.equal(playerName(l, "home", "3"), "");             // nur N.N.
+  assert.equal(playerName(l, "away", "11"), "");            // andere Seite
+  assert.equal(playerName(l, "away", "19"), "Lea Beispiel");
+  assert.equal(playerName(null, "home", "11"), "");
+  assert.equal(normNo(" 007 "), "7");
+  assert.equal(parseLineup({ status: 3, status_descripion: "No ticker data" }), null);
+  assert.equal(parseLineup([]), null);
 });
